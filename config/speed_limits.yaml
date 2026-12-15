@@ -1,0 +1,11 @@
+source: "MoRTH S.O. 1522(E), 6 April 2018"
+note: "States and local authorities may set lower limits. Fill state_overrides if known."
+road_types: [expressway, four_lane_divided, municipal, other]
+limits:
+  M1_cars:        {expressway: 120, four_lane_divided: 100, municipal: 70, other: 70}
+  M2_M3_buses:    {expressway: 100, four_lane_divided: 90,  municipal: 60, other: 60}
+  N_goods:        {expressway: 80,  four_lane_divided: 80,  municipal: 60, other: 60}
+  motorcycles:    {expressway: 80,  four_lane_divided: 80,  municipal: 60, other: 60}
+  quadricycle:    {expressway: null, four_lane_divided: 60, municipal: 50, other: 50}
+  three_wheeler:  {expressway: null, four_lane_divided: 50, municipal: 50, other: 50}
+state_overrides: {}

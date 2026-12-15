@@ -1,0 +1,9 @@
+corridors:
+  nh16_odisha_rural:
+    description: "Rural stretch of NH-16 in Odisha"
+    osm_ref: "NH 16"
+    bbox: null        # TODO Step 2: [west, south, east, north]
+  sh_pilot:
+    description: "One state highway, to show the tool works beyond NHs"
+    osm_ref: null     # TODO Step 2
+    bbox: null

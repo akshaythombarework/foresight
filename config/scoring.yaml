@@ -1,0 +1,19 @@
+# All values here are starting guesses and will be tuned in Step 6.
+safe_system_speeds_kmh:   # TODO: confirm source before citing (ITF/OECD Safe System)
+  pedestrian_conflict: 30
+  junction_side_impact: 50
+  undivided_head_on: 70
+  separated: 100
+speed_exponent: 4          # from WHO: 1% mean speed rise ~ 4% fatal crash risk rise
+exposure_weights:          # TODO tune in Step 6
+  buildings_30m: 0.0
+  frontage_10m: 0.0
+  pedestrian_poi_50m: 0.0
+  junctions: 0.0
+  truck_stop_proxy: 0.0
+mitigation_credits:        # TODO tune in Step 6
+  service_road: 0.0
+  crossing: 0.0
+  traffic_calming: 0.0
+  footpath: 0.0
+  lighting: 0.0
