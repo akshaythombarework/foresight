@@ -1,0 +1,86 @@
+ForeSight Roads — Step 3 Roadside Data Report (NH-16 Odisha)
+================================================================
+Overall Verdict: PASS
+
+1. Download Tiles Summary
+  - Total tiles intersecting 300 m buffer: 29
+  - Failed tiles (Buildings / OSM POIs / Road graph / Crossings): 0 / 0 / 0 / 0
+
+2. Buildings (Overture Maps)
+  - Release used: from-cache
+  - Total unique buildings inside 300 m buffer: 20,641
+  - Buildings within 60 m of reference line:     4,346
+  - Share by source dataset:
+    * Google Open Buildings: 20,404 (98.85%)
+    * OpenStreetMap: 237 (1.15%)
+
+3. Segment Building Exposure (buildings_30m)
+  - Segments with >= 1 building within 30 m: 41.97%
+  - Distribution (min / median / 90th pct / max): 0 / 0.0 / 3.0 / 21
+  - IMPORTANT NOTE: NH-16 is a divided highway and the Step 2 reference line follows only one carriageway, so buildings on the far side of the highway are 20 to 40 m further away. Step 5 will handle both carriageways properly.
+
+4. Points of Interest (POI) Counts by Group (OSM vs Overture)
+  POI Group           OSM   Overture    More Data
+  ------------------------------------------------
+  school                3         14     Overture
+  health                5          1          OSM
+  market                2         12     Overture
+  worship               3         13     Overture
+  bus                  25          3          OSM
+  fuel                 11         14     Overture
+  food                  0         24     Overture
+  parking               2          0          OSM
+  other_civic           2         87     Overture
+
+5. Junctions Along NH-16 (merged within 25 m)
+  - Total junctions: 199 (18.48 junctions per 10 km)
+    * major   : 107
+    * minor   : 75
+    * track   : 0
+    * service : 17
+
+6. Mitigation Features Within 50 m of Reference Line
+  (Note: A low count in OSM can mean 'not mapped yet' rather than 'does not exist on the ground'.)
+  - Crossings               :    0 features within 50 m (0.0% of segments)
+  - Traffic calming nodes   :    1 features within 50 m (0.19% of segments)
+  - Footpath edges          :   51 features within 50 m (0.84% of segments)
+  - Service road edges      :   60 features within 50 m (3.16% of segments)
+
+7. Sanity Test — Top 10 Segments by buildings_30m
+  - Segments within 3 km of a named place: 10 / 10
+    * Seg 0192 (km 19.1): 21 buildings_30m | nearest: Humma (village, 151 m)
+    * Seg 0191 (km 19.0): 18 buildings_30m | nearest: Humma (village, 111 m)
+    * Seg 0190 (km 18.9): 15 buildings_30m | nearest: Humma (village, 111 m)
+    * Seg 0423 (km 42.2): 13 buildings_30m | nearest: Kesapur (village, 276 m)
+    * Seg 0003 (km 0.2): 12 buildings_30m | nearest: Kalia Bali (village, 156 m)
+    * Seg 0398 (km 39.7): 11 buildings_30m | nearest: Kesapur (village, 2171 m)
+    * Seg 0189 (km 18.8): 11 buildings_30m | nearest: Humma (village, 146 m)
+    * Seg 0397 (km 39.6): 10 buildings_30m | nearest: Kesapur (village, 2271 m)
+    * Seg 0424 (km 42.3): 10 buildings_30m | nearest: Kesapur (village, 371 m)
+    * Seg 0002 (km 0.1): 10 buildings_30m | nearest: Kalia Bali (village, 133 m)
+
+8. Urban vs Rural Warning Check
+  - Median buildings_30m within 1 km of city/town: 1.0
+  - Median buildings_30m > 5 km from city/town:    0.0
+  - Ratio: inf (far median = 0)
+
+9. OSM POI Tag Mapping Table
+  - amenity in {school, kindergarten, college, university} or building=school -> school
+  - amenity in {hospital, clinic, doctors, pharmacy} or building=hospital -> health
+  - shop=* or amenity=marketplace or landuse/building in {retail, commercial} -> market
+  - amenity=place_of_worship or building in {temple, mosque, church, shrine} -> worship
+  - highway=bus_stop or amenity=bus_station or public_transport=* -> bus
+  - amenity=fuel -> fuel
+  - amenity in {restaurant, fast_food, cafe} -> food
+  - amenity=parking -> parking
+  - amenity in {bank, police, community_centre} or landuse=industrial -> other_civic
+
+10. Unmapped Overture Categories (36 -> assigned other_civic)
+  agricultural_service, arcade, atm, b2b_business_management_service, bar, bike_repair_maintenance, building_or_construction_service, credit_union, electrician, financial_service, fish_farm, fitness_trainer, gym, hotel, industrial_equipment_manufacturer, insurance_agency, jail_or_prison, lake, manufacturer, meat_wholesaler, media_restoration_service, monument, motorcycle_dealer, museum, natural_gas_utility_provider, obstetrics_and_gynecology, park, party_and_event_planning, public_fountain, real_estate_service, spa, stadium_arena, stock_and_bond_broker, tire_dealer_and_repair, travel_service, truck_dealer
+
+11. Assumptions Made
+  - All metric distances and buffers were computed in EPSG:32645 (UTM Zone 45N), matching Step 2.
+  - Building polygons were represented by their centroids when counting buildings within 30 m / 60 m.
+  - Bidirectional OSM graph edges were deduplicated by node-pair before counting footpaths and service roads.
+  - Junction nodes within 25 m of each other were merged to combine opposite-carriageway intersections into one junction.
+  - Footpaths with bridge, tunnel, or non-zero layer tags were flagged as grade_separated=True.

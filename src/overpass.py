@@ -39,7 +39,7 @@ def _endpoint_healthy(base_url: str, timeout: int = 10) -> bool:
 
 def configure_overpass(
     cache_subdir: str = "osmnx",
-    timeout: int = 60,
+    timeout: int = 30,
     prefer_mirror: bool = False,
 ) -> str:
     """Configure osmnx caching and choose a working Overpass API endpoint.
@@ -70,7 +70,7 @@ def configure_overpass(
 
 
 def call_with_overpass_fallback(fn: Callable[..., T], *args, **kwargs) -> T:
-    """Run an osmnx download function, switching Overpass mirrors on failure."""
+    """Run an osmnx download function, switching Overpass mirrors on server/network failure."""
     last_exc: Exception | None = None
     start_url = ox.settings.overpass_url
     ordered = sorted(
@@ -78,11 +78,19 @@ def call_with_overpass_fallback(fn: Callable[..., T], *args, **kwargs) -> T:
         key=lambda item: 0 if item[0] == start_url else 1,
     )
     for base_url, rate_limit in ordered:
+        if base_url != start_url and not _endpoint_healthy(base_url, timeout=6):
+            continue
         ox.settings.overpass_url = base_url
         ox.settings.overpass_rate_limit = rate_limit
         try:
             return fn(*args, **kwargs)
         except Exception as exc:
+            if exc.__class__.__name__ == "InsufficientResponseError" or (
+                isinstance(exc, ValueError) and "Found no graph nodes" in str(exc)
+            ):
+                # Empty OSM query result for a rural/corner tile is valid, not a server error.
+                raise
             last_exc = exc
-    assert last_exc is not None
-    raise last_exc
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError("No healthy Overpass endpoint responded.")
