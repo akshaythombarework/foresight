@@ -1,0 +1,41 @@
+ForeSight Roads — Step 2 Report (NH-16 Odisha Pilot)
+==========================================================
+Overall Verdict: PASS
+
+1. Corridor Geometry & Length Checks
+  - Start town: Chhatrapur, Odisha, India (19.3814199, 84.9288871)
+  - End town:   Khordha, Odisha, India (20.0538149, 85.5023308)
+  - Total reference line length: 107.689 km
+  - Straight-line town distance: 95.682 km
+  - Length-to-straight ratio:    1.125 (expected 1.0 to 1.4)
+
+2. Segmentation & Continuity Checks
+  - Total segments:              1077
+  - Partial (end) segments:      1
+  - Max consecutive end gap:     0.0 m (expected < 5 m)
+  - Non-partial segments = 100m: 100.0%
+
+3. Gaps (> 25 m) in Reference Line
+  - Gap count:        0
+  - Total gap length: 0 m
+    * No gaps > 25 m detected.
+
+4. Carriageway Breakdown
+  - Divided: 100.0%
+  - Single:  0.0%
+  - Unknown: 0.0%
+
+5. Tag Completeness (% of segments with a non-empty OSM value)
+  - lanes     : 0.84%
+  - maxspeed  : 0.0%
+  - surface   : 0.0%
+  - lit       : 0.0%
+  - divider   : 0.0%
+
+6. Assumptions Made
+  - Start and end coordinates were taken directly from osmnx.geocode() for 'Chhatrapur, Odisha, India' and 'Khordha, Odisha, India' with 0.1 degree padding.
+  - The longest merged oneway=yes line was chosen as the single reference carriageway to avoid double-counting parallel carriageways.
+  - Small two-way turnaround/crossover ways (< 25 m) were not merged onto the one-way spine so they do not split the continuous reference line.
+  - Each 100 m segment was matched to its nearest NH-16 way within 40 m (keeping the closest match when adjacent OSM ways meet at a shared node).
+  - Divided segments missing an OSM 'lanes' tag were assigned 'four_lane_divided' with road_type_confidence='assumed' (1068 of 1077 segments).
+  - Missing OSM tags (such as lit or divider) were left empty rather than guessed.

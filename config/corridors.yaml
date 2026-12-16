@@ -2,7 +2,15 @@ corridors:
   nh16_odisha_rural:
     description: "Rural stretch of NH-16 in Odisha"
     osm_ref: "NH 16"
-    bbox: null        # TODO Step 2: [west, south, east, north]
+    bbox: [84.828887, 19.28142, 85.602331, 20.153815]
+    start_point:
+      name: "Chhatrapur, Odisha, India"
+      lat: 19.3814199
+      lon: 84.9288871
+    end_point:
+      name: "Khordha, Odisha, India"
+      lat: 20.0538149
+      lon: 85.5023308
   sh_pilot:
     description: "One state highway, to show the tool works beyond NHs"
     osm_ref: null     # TODO Step 2
