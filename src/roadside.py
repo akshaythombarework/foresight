@@ -1,4 +1,4 @@
-"""Roadside data download, feature extraction, diagnostics, reporting, and map for Step 3."""
+"""Roadside data download, feature extraction, and diagnostic reporting."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from src.overture import (
 )
 from src.roads import _matches_ref
 
-STEP3_CACHE = CACHE_DIR / "step3"
+ROADSIDE_CACHE = CACHE_DIR / "roadside"
 
 POI_GROUPS = [
     "school",
@@ -151,7 +151,7 @@ def _format_eta(elapsed_s: float, done: int, total: int) -> str:
 
 
 def _load_reference_line_and_utm() -> tuple[gpd.GeoDataFrame, Any]:
-    """Load the Step 2 reference line and resolve its metric UTM CRS."""
+    """Load the corridor reference line and resolve its metric UTM CRS."""
     ref_path = CACHE_DIR / "nh16_reference_line.geojson"
     ref_gdf = gpd.read_file(ref_path)
     if ref_gdf.crs is None:
@@ -164,9 +164,9 @@ def build_corridor_buffer_and_tiles(
     tile_size_deg: float = 0.05,
     buffer_m: float = 300.0,
 ) -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame, Any]:
-    """Build a 300 m corridor buffer and 0.05-degree intersecting tiles (Task 1)."""
-    STEP3_CACHE.mkdir(parents=True, exist_ok=True)
-    tiles_path = STEP3_CACHE / "tiles.geojson"
+    """Build a 300 m corridor buffer and 0.05-degree intersecting tiles."""
+    ROADSIDE_CACHE.mkdir(parents=True, exist_ok=True)
+    tiles_path = ROADSIDE_CACHE / "tiles.geojson"
 
     ref_gdf, utm_crs = _load_reference_line_and_utm()
     ref_utm = ref_gdf.to_crs(utm_crs)
@@ -244,9 +244,9 @@ def download_overture_buildings_tiled(
     tiles_gdf: gpd.GeoDataFrame,
     buffer_gdf: gpd.GeoDataFrame,
 ) -> tuple[gpd.GeoDataFrame, dict[str, Any]]:
-    """Download Overture buildings per tile, clip, deduplicate, and save (Task 2)."""
-    combined_path = STEP3_CACHE / "buildings.parquet"
-    tile_dir = STEP3_CACHE / "buildings"
+    """Download Overture buildings per tile, clip, deduplicate, and save."""
+    combined_path = ROADSIDE_CACHE / "buildings.parquet"
+    tile_dir = ROADSIDE_CACHE / "buildings"
     tile_dir.mkdir(parents=True, exist_ok=True)
     buf_wgs = buffer_gdf.geometry.iloc[0]
 
@@ -403,9 +403,9 @@ def download_osm_pois_tiled(
     buffer_gdf: gpd.GeoDataFrame,
     utm_crs: Any,
 ) -> tuple[gpd.GeoDataFrame, dict[str, Any]]:
-    """Download OSM POIs per tile, convert to centroids, classify, and save (Task 3)."""
-    combined_path = STEP3_CACHE / "pois_osm.parquet"
-    tile_dir = STEP3_CACHE / "pois_osm"
+    """Download OSM POIs per tile, convert to centroids, classify, and save."""
+    combined_path = ROADSIDE_CACHE / "pois_osm.parquet"
+    tile_dir = ROADSIDE_CACHE / "pois_osm"
     tile_dir.mkdir(parents=True, exist_ok=True)
     buf_wgs = buffer_gdf.geometry.iloc[0]
 
@@ -510,9 +510,9 @@ def download_overture_places_tiled(
     tiles_gdf: gpd.GeoDataFrame,
     buffer_gdf: gpd.GeoDataFrame,
 ) -> tuple[gpd.GeoDataFrame, dict[str, Any]]:
-    """Download Overture places per tile (optional, never blocks step) (Task 4)."""
-    combined_path = STEP3_CACHE / "pois_overture.parquet"
-    tile_dir = STEP3_CACHE / "pois_overture"
+    """Download Overture places per tile (optional, non-blocking)."""
+    combined_path = ROADSIDE_CACHE / "pois_overture.parquet"
+    tile_dir = ROADSIDE_CACHE / "pois_overture"
     tile_dir.mkdir(parents=True, exist_ok=True)
     buf_wgs = buffer_gdf.geometry.iloc[0]
 
@@ -711,12 +711,12 @@ def download_road_graph_and_mitigation(
     buffer_gdf: gpd.GeoDataFrame,
     utm_crs: Any,
 ) -> tuple[dict[str, gpd.GeoDataFrame], dict[str, Any]]:
-    """Download unsimplified OSM road graphs, crossings, and calming per tile (Task 5)."""
-    junc_path = STEP3_CACHE / "junctions.parquet"
-    foot_path = STEP3_CACHE / "footpaths.parquet"
-    serv_path = STEP3_CACHE / "service_roads.parquet"
-    cross_path = STEP3_CACHE / "crossings.parquet"
-    calm_path = STEP3_CACHE / "calming.parquet"
+    """Download unsimplified OSM road graphs, crossings, and calming per tile."""
+    junc_path = ROADSIDE_CACHE / "junctions.parquet"
+    foot_path = ROADSIDE_CACHE / "footpaths.parquet"
+    serv_path = ROADSIDE_CACHE / "service_roads.parquet"
+    cross_path = ROADSIDE_CACHE / "crossings.parquet"
+    calm_path = ROADSIDE_CACHE / "calming.parquet"
 
     if all(p.exists() for p in (junc_path, foot_path, serv_path, cross_path, calm_path)):
         layers = {
@@ -735,7 +735,7 @@ def download_road_graph_and_mitigation(
     buf_wgs = buffer_gdf.geometry.iloc[0]
 
     # 1. Per-tile unsimplified road graph download.
-    graph_dir = STEP3_CACHE / "graphs"
+    graph_dir = ROADSIDE_CACHE / "graphs"
     graph_dir.mkdir(parents=True, exist_ok=True)
     tile_graphs: list[nx.MultiDiGraph] = []
     graph_failed = 0
@@ -914,7 +914,7 @@ def download_road_graph_and_mitigation(
     service_gdf.to_parquet(serv_path, index=False)
 
     # 3. Crossings and traffic calming per tile.
-    cc_dir = STEP3_CACHE / "crossings_calming"
+    cc_dir = ROADSIDE_CACHE / "crossings_calming"
     cc_dir.mkdir(parents=True, exist_ok=True)
     cc_tags = {
         "highway": "crossing",
@@ -1018,8 +1018,8 @@ def download_place_names(
     utm_crs: Any,
     corridor_name: str = "nh16_odisha_rural",
 ) -> gpd.GeoDataFrame:
-    """Download OSM place nodes (city, town, village, hamlet, suburb) around corridor + 3 km (Task 6)."""
-    places_path = STEP3_CACHE / "places.parquet"
+    """Download OSM place nodes (city, town, village, hamlet, suburb) around corridor + 3 km."""
+    places_path = ROADSIDE_CACHE / "places.parquet"
     cols = ["osm_id", "name", "place_type", "geometry"]
     if places_path.exists():
         cached = gpd.read_parquet(places_path)
@@ -1037,7 +1037,7 @@ def download_place_names(
         north + pad_deg,
     )
 
-    tile_dir = STEP3_CACHE / "places_osm"
+    tile_dir = ROADSIDE_CACHE / "places_osm"
     tile_dir.mkdir(parents=True, exist_ok=True)
     step = 0.15
     tiles: list[tuple[str, tuple[float, float, float, float]]] = []
@@ -1133,7 +1133,7 @@ def compute_segment_diagnostics(
     places: gpd.GeoDataFrame,
     utm_crs: Any,
 ) -> gpd.GeoDataFrame:
-    """Compute per-segment counts and nearest place diagnostics (Task 7)."""
+    """Compute per-segment counts and nearest place diagnostics."""
     segs_utm = segments_wgs.to_crs(utm_crs).copy()
 
     # Building centroids for 30 m and 60 m counts.
@@ -1200,7 +1200,7 @@ def compute_segment_diagnostics(
     return segs_utm
 
 
-def run_step3_checks_and_report(
+def run_roadside_checks_and_report(
     diag_utm: gpd.GeoDataFrame,
     buildings: gpd.GeoDataFrame,
     pois_osm: gpd.GeoDataFrame,
@@ -1214,8 +1214,9 @@ def run_step3_checks_and_report(
     utm_crs: Any,
     map_note: str | None = None,
 ) -> dict[str, Any]:
-    """Compute all Step 3 quality checks and write outputs/step3_report.txt (Task 8 & 10)."""
-    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
+    """Compute roadside data quality checks and write outputs/diagnostics/roadside_data_report.txt."""
+    diag_dir = OUTPUTS_DIR / "diagnostics"
+    diag_dir.mkdir(parents=True, exist_ok=True)
     ref_gdf, _ = _load_reference_line_and_utm()
     ref_line_utm = unary_union(ref_gdf.to_crs(utm_crs).geometry.tolist())
     corridor_km = float(ref_line_utm.length) / 1000.0
@@ -1336,8 +1337,8 @@ def run_step3_checks_and_report(
 
     # Build plain-English report.
     lines: list[str] = [
-        "ForeSight Roads — Step 3 Roadside Data Report (NH-16 Odisha)",
-        "=" * 64,
+        "ForeSight Roads — Roadside Data Report (NH-16 Odisha)",
+        "=" * 56,
         f"Overall Verdict: {verdict}",
     ]
     if fail_reasons:
@@ -1377,9 +1378,9 @@ def run_step3_checks_and_report(
             f"  - Segments with >= 1 building within 30 m: {pct_segs_with_b30}%",
             f"  - Distribution (min / median / 90th pct / max): "
             f"{b30_min} / {b30_med:.1f} / {b30_p90:.1f} / {b30_max}",
-            "  - IMPORTANT NOTE: NH-16 is a divided highway and the Step 2 reference line "
+            "  - IMPORTANT NOTE: NH-16 is a divided highway and the single reference line "
             "follows only one carriageway, so buildings on the far side of the highway are "
-            "20 to 40 m further away. Step 5 will handle both carriageways properly.",
+            "20 to 40 m further away. Feature scoring uses both carriageways.",
             "",
             "4. Points of Interest (POI) Counts by Group (OSM vs Overture)",
             f"  {'POI Group':<14} {'OSM':>8} {'Overture':>10} {'More Data':>12}",
@@ -1452,7 +1453,7 @@ def run_step3_checks_and_report(
         [
             "",
             "11. Assumptions Made",
-            "  - All metric distances and buffers were computed in EPSG:32645 (UTM Zone 45N), matching Step 2.",
+            "  - All metric distances and buffers were computed in EPSG:32645 (UTM Zone 45N).",
             "  - Building polygons were represented by their centroids when counting buildings within 30 m / 60 m.",
             "  - Bidirectional OSM graph edges were deduplicated by node-pair before counting footpaths and service roads.",
             "  - Junction nodes within 25 m of each other were merged to combine opposite-carriageway intersections into one junction.",
@@ -1460,7 +1461,7 @@ def run_step3_checks_and_report(
         ]
     )
 
-    report_path = OUTPUTS_DIR / "step3_report.txt"
+    report_path = diag_dir / "roadside_data_report.txt"
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Saved plain-English report to {report_path}.")
 
@@ -1477,253 +1478,7 @@ def run_step3_checks_and_report(
     }
 
 
-def make_step3_check_map(
-    diag_utm: gpd.GeoDataFrame,
-    buildings: gpd.GeoDataFrame,
-    pois_osm: gpd.GeoDataFrame,
-    pois_ovt: gpd.GeoDataFrame,
-    road_layers: dict[str, gpd.GeoDataFrame],
-    places: gpd.GeoDataFrame,
-    utm_crs: Any,
-) -> tuple[Path, str | None]:
-    """Build outputs/step3_check_map.html and enforce the < 40 MB size limit (Task 9)."""
-    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    map_path = OUTPUTS_DIR / "step3_check_map.html"
-
-    segs_wgs = diag_utm.to_crs("EPSG:4326")
-    center_lat = float(segs_wgs["mid_lat"].mean())
-    center_lon = float(segs_wgs["mid_lon"].mean())
-
-    # Identify top segment for 3 km building polygon window.
-    top_seg = diag_utm.sort_values("buildings_30m", ascending=False).iloc[0]
-    top_window_utm = top_seg.geometry.buffer(3000.0)
-    bldg_utm = buildings.to_crs(utm_crs)
-    bldg_win = (
-        bldg_utm[bldg_utm.geometry.intersects(top_window_utm)].to_crs("EPSG:4326")
-        if not bldg_utm.empty
-        else bldg_utm
-    )
-
-    def _build_map(compact_markers: bool = False) -> folium.Map:
-        fmap = folium.Map(location=[center_lat, center_lon], zoom_start=10, tiles="OpenStreetMap")
-
-        # 5 quantile-style classes for buildings_30m.
-        vals = segs_wgs["buildings_30m"].values
-        nonzero = vals[vals > 0]
-        if len(nonzero) >= 4:
-            q25, q50, q75 = np.quantile(nonzero, [0.25, 0.50, 0.75])
-            bins = [0, max(1, int(q25)), max(2, int(q50)), max(3, int(q75))]
-        else:
-            bins = [0, 1, 3, 6]
-        palette = ["#d9d9d9", "#fee08b", "#fdae61", "#f46d43", "#a50026"]
-
-        def _seg_color(count: int) -> str:
-            if count <= bins[0]:
-                return palette[0]
-            if count <= bins[1]:
-                return palette[1]
-            if count <= bins[2]:
-                return palette[2]
-            if count <= bins[3]:
-                return palette[3]
-            return palette[4]
-
-        seg_layer = folium.FeatureGroup(name="NH-16 segments (buildings within 30 m)")
-        for _, row in segs_wgs.iterrows():
-            coords = [(y, x) for x, y in row.geometry.coords]
-            color = _seg_color(int(row["buildings_30m"]))
-            popup = (
-                f"<b>Seg {row['segment_id']}</b> (km {row['dist_start_m']/1000:.2f})<br>"
-                f"Buildings 30m: <b>{int(row['buildings_30m'])}</b> | 60m: {int(row['buildings_60m'])}<br>"
-                f"Junctions 50m (maj/min/trk/srv): "
-                f"{int(row['junctions_major_50m'])}/{int(row['junctions_minor_50m'])}/"
-                f"{int(row['junctions_track_50m'])}/{int(row['junctions_service_50m'])}<br>"
-                f"Nearest place: {html.escape(str(row['nearest_place_name'] or 'Unknown'))}"
-            )
-            folium.PolyLine(
-                locations=coords,
-                color=color,
-                weight=6,
-                opacity=0.9,
-                popup=folium.Popup(popup, max_width=280),
-            ).add_to(seg_layer)
-        seg_layer.add_to(fmap)
-
-        # Building footprints only around the top buildings_30m segment (3 km window).
-        if not bldg_win.empty:
-            bldg_layer = folium.FeatureGroup(
-                name=f"Building footprints (3 km around Seg {top_seg['segment_id']})",
-                show=True,
-            )
-            folium.GeoJson(
-                bldg_win[["source_dataset", "geometry"]].fillna({"source_dataset": "Unknown"}),
-                style_function=lambda _: {
-                    "fillColor": "#3182bd",
-                    "color": "#08519c",
-                    "weight": 1,
-                    "fillOpacity": 0.45,
-                },
-            ).add_to(bldg_layer)
-            bldg_layer.add_to(fmap)
-
-        # POIs by group using clustered markers.
-        poi_frames = []
-        if not pois_osm.empty:
-            p1 = pois_osm[["name", "poi_group", "original_tag", "geometry"]].copy()
-            p1["src"] = "OSM"
-            p1 = p1.rename(columns={"original_tag": "detail"})
-            poi_frames.append(p1)
-        if not pois_ovt.empty:
-            p2 = pois_ovt[["primary_name", "poi_group", "primary_category", "geometry"]].copy()
-            p2["src"] = "Overture"
-            p2 = p2.rename(columns={"primary_name": "name", "primary_category": "detail"})
-            poi_frames.append(p2)
-
-        if poi_frames:
-            all_pois = gpd.GeoDataFrame(pd.concat(poi_frames, ignore_index=True), geometry="geometry", crs="EPSG:4326")
-            if compact_markers and len(all_pois) > 2500:
-                all_pois = all_pois.iloc[:2500]
-            for grp in POI_GROUPS:
-                sub = all_pois[all_pois["poi_group"] == grp]
-                if sub.empty:
-                    continue
-                fg = folium.FeatureGroup(name=f"POIs: {grp} ({len(sub)})", show=False)
-                cluster = MarkerCluster().add_to(fg)
-                for _, prow in sub.iterrows():
-                    pt = prow.geometry
-                    label = html.escape(str(prow["name"] or "(unnamed)"))
-                    detail = html.escape(str(prow["detail"] or ""))
-                    folium.Marker(
-                        location=[pt.y, pt.x],
-                        popup=f"<b>{label}</b><br>{prow['src']} ({grp})<br>{detail}",
-                    ).add_to(cluster)
-                fg.add_to(fmap)
-
-        # Junctions.
-        junc_gdf = road_layers["junctions"]
-        if not junc_gdf.empty:
-            j_layer = folium.FeatureGroup(name=f"Junctions ({len(junc_gdf)})", show=True)
-            j_colors = {
-                "major": "#d62728",
-                "minor": "#ff7f0e",
-                "track": "#7f7f7f",
-                "service": "#7f7f7f",
-            }
-            for _, jrow in junc_gdf.iterrows():
-                pt = jrow.geometry
-                cls = jrow["junction_class"]
-                col = j_colors.get(cls, "#7f7f7f")
-                rname = html.escape(str(jrow["other_road_name"] or "Unnamed side road"))
-                folium.CircleMarker(
-                    location=[pt.y, pt.x],
-                    radius=5 if cls == "major" else 4,
-                    color=col,
-                    fill=True,
-                    fill_color=col,
-                    fill_opacity=0.85,
-                    popup=f"<b>Junction ({cls})</b><br>Side road: {rname}",
-                ).add_to(j_layer)
-            j_layer.add_to(fmap)
-
-        # Crossings and calming nodes.
-        for label, key, col in (
-            ("Crossings", "crossings", "#2ca02c"),
-            ("Traffic calming", "calming", "#9467bd"),
-        ):
-            gdf = road_layers[key]
-            if not gdf.empty:
-                fg = folium.FeatureGroup(name=f"{label} ({len(gdf)})", show=False)
-                for _, crow in gdf.iterrows():
-                    pt = crow.geometry
-                    ftype = html.escape(str(crow["feature_type"] or label))
-                    folium.CircleMarker(
-                        location=[pt.y, pt.x],
-                        radius=4,
-                        color=col,
-                        fill=True,
-                        fill_color=col,
-                        fill_opacity=0.85,
-                        popup=f"<b>{label}</b>: {ftype}",
-                    ).add_to(fg)
-                fg.add_to(fmap)
-
-        # Footpaths and service roads.
-        for label, key, col in (
-            ("Footpaths", "footpaths", "#17becf"),
-            ("Service roads", "service_roads", "#8c564b"),
-        ):
-            gdf = road_layers[key]
-            if not gdf.empty:
-                fg = folium.FeatureGroup(name=f"{label} ({len(gdf)})", show=False)
-                for _, lrow in gdf.iterrows():
-                    geom = lrow.geometry
-                    lines = [geom] if isinstance(geom, LineString) else list(geom.geoms)
-                    for ln in lines:
-                        coords = [(y, x) for x, y in ln.coords]
-                        folium.PolyLine(
-                            locations=coords,
-                            color=col,
-                            weight=3,
-                            opacity=0.8,
-                            popup=html.escape(str(lrow.get("name") or label)),
-                        ).add_to(fg)
-                fg.add_to(fmap)
-
-        # Place names.
-        if not places.empty:
-            p_layer = folium.FeatureGroup(name=f"Place names ({len(places)})", show=False)
-            p_cluster = MarkerCluster().add_to(p_layer)
-            for _, prow in places.iterrows():
-                pt = prow.geometry
-                pname = html.escape(str(prow["name"]))
-                ptype = html.escape(str(prow["place_type"] or ""))
-                folium.Marker(
-                    location=[pt.y, pt.x],
-                    popup=f"<b>{pname}</b> ({ptype})",
-                    icon=folium.Icon(color="cadetblue", icon="info-sign"),
-                ).add_to(p_cluster)
-            p_layer.add_to(fmap)
-
-        legend_html = f"""
-        <div style="position: fixed; bottom: 25px; left: 25px; z-index: 9999;
-                    background: white; padding: 10px 14px; border: 1px solid #bbb;
-                    border-radius: 6px; font-family: sans-serif; font-size: 12px;
-                    box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
-          <b>Buildings within 30 m</b><br>
-          <span style="color:{palette[0]};">&#9644;&#9644;</span> 0<br>
-          <span style="color:{palette[1]};">&#9644;&#9644;</span> 1 – {bins[1]}<br>
-          <span style="color:{palette[2]};">&#9644;&#9644;</span> {bins[1]+1} – {bins[2]}<br>
-          <span style="color:{palette[3]};">&#9644;&#9644;</span> {bins[2]+1} – {bins[3]}<br>
-          <span style="color:{palette[4]};">&#9644;&#9644;</span> &gt; {bins[3]}<br>
-          <hr style="margin:4px 0;">
-          <b>Junctions:</b>
-          <span style="color:#d62728;">&#9679;</span> major
-          <span style="color:#ff7f0e;">&#9679;</span> minor
-          <span style="color:#7f7f7f;">&#9679;</span> track/srv
-        </div>
-        """
-        fmap.get_root().html.add_child(folium.Element(legend_html))
-        folium.LayerControl(collapsed=True).add_to(fmap)
-        return fmap
-
-    fmap = _build_map(compact_markers=False)
-    fmap.save(str(map_path))
-    size_mb = map_path.stat().st_size / (1024 * 1024)
-    map_note: str | None = None
-    if size_mb > 40.0:
-        fmap = _build_map(compact_markers=True)
-        fmap.save(str(map_path))
-        new_mb = map_path.stat().st_size / (1024 * 1024)
-        map_note = (
-            f"Initial check map exceeded 40 MB ({size_mb:.1f} MB); "
-            f"capped POI markers to 2,500 so saved map is {new_mb:.1f} MB."
-        )
-        size_mb = new_mb
-    print(f"Saved Step 3 check map ({size_mb:.2f} MB) to {map_path}.")
-    return map_path, map_note
-
-
-def save_step3_outputs_and_sample(
+def save_roadside_outputs_and_sample(
     diag_utm: gpd.GeoDataFrame,
     buildings: gpd.GeoDataFrame,
     pois_osm: gpd.GeoDataFrame,
@@ -1732,13 +1487,14 @@ def save_step3_outputs_and_sample(
     places: gpd.GeoDataFrame,
     utm_crs: Any,
 ) -> float:
-    """Save outputs/step3_diagnostics.csv and a <5 MB offline sample slice (Task 10)."""
-    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
+    """Save outputs/diagnostics/roadside_counts_per_segment.csv and a <5 MB offline sample slice."""
+    diag_dir = OUTPUTS_DIR / "diagnostics"
+    diag_dir.mkdir(parents=True, exist_ok=True)
     SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
 
-    diag_csv_path = OUTPUTS_DIR / "step3_diagnostics.csv"
+    diag_csv_path = diag_dir / "roadside_counts_per_segment.csv"
     diag_utm.drop(columns=["geometry"]).to_csv(diag_csv_path, index=False)
-    print(f"Saved per-segment diagnostics ({len(diag_utm)} rows) to {diag_csv_path.name}.")
+    print(f"Saved per-segment diagnostics ({len(diag_utm)} rows) to {diag_csv_path}.")
 
     sample_segs = gpd.read_file(SAMPLE_DIR / "nh16_sample_segments.geojson")
     sample_buf_utm = unary_union(sample_segs.to_crs(utm_crs).geometry.tolist()).buffer(300.0)
@@ -1766,5 +1522,5 @@ def save_step3_outputs_and_sample(
 
     total_bytes = sum(p.stat().st_size for p in SAMPLE_DIR.iterdir() if p.is_file())
     total_mb = total_bytes / (1024 * 1024)
-    print(f"Saved Step 3 offline sample layers to {SAMPLE_DIR} (total {total_mb:.2f} MB).")
+    print(f"Saved offline sample layers to {SAMPLE_DIR} (total {total_mb:.2f} MB).")
     return round(total_mb, 3)

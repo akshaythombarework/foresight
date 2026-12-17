@@ -1,6 +1,6 @@
 {
 "type": "FeatureCollection",
-"name": "step2_segments",
+"name": "road_segments_100m",
 "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
 "features": [
 { "type": "Feature", "properties": { "segment_id": "0001", "dist_start_m": 0.0, "dist_end_m": 100.0, "length_m": 100.0, "is_partial": false, "mid_lat": 19.342672, "mid_lon": 84.942891, "highway": "trunk", "oneway": "yes", "lanes": null, "maxspeed": null, "surface": null, "lit": null, "divider": null, "bridge": null, "tunnel": null, "match_distance_m": 0.0, "carriageway_type": "divided", "legal_road_type": "four_lane_divided", "road_type_confidence": "assumed" }, "geometry": { "type": "LineString", "coordinates": [ [ 84.942435, 19.3425426 ], [ 84.94334671498008, 19.342801157667655 ] ] } },

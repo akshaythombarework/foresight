@@ -1,4 +1,4 @@
-"""Run ForeSight Step 2: download NH-16, build 100 m segments, check quality, and map."""
+"""Build ordered 100 m NH-16 road segments, attach OSM tags, run checks, and save sample."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from src.roads import (
     build_reference_line,
     cut_segments,
     fetch_corridor_ways,
-    make_check_map,
     run_checks,
     save_outputs_and_sample,
 )
@@ -47,38 +46,35 @@ def _ensure_corridor_config() -> dict:
 
 
 def main() -> int:
-    """Execute Tasks 1 through 7 for Step 2."""
-    print("Step 2 starting: NH-16 Odisha pilot corridor...")
+    """Download corridor ways, build 100 m segments, check quality, and save outputs."""
+    print("Building 100 m road segments for NH-16 Odisha pilot corridor...")
     cfg = _ensure_corridor_config()
     start_point = cfg["start_point"]
     end_point = cfg["end_point"]
 
-    print("\n[Task 1] Fetching NH-16 ways from OpenStreetMap (or cache)...")
+    print("\nFetching NH-16 ways from OpenStreetMap (or cache)...")
     main_ways, link_ways, from_cache = fetch_corridor_ways(CORRIDOR_NAME)
     cache_note = "from local cache" if from_cache else "freshly downloaded"
     print(f"Loaded {len(main_ways)} main ways and {len(link_ways)} link ways ({cache_note}).")
 
-    print("\n[Task 2] Building one ordered reference line (Chhatrapur -> Khordha)...")
+    print("\nBuilding ordered reference line (Chhatrapur -> Khordha)...")
     ref_line, utm_crs, gaps = build_reference_line(main_ways, start_point, end_point)
 
-    print("\n[Task 3] Cutting reference line into 100 m segments...")
+    print("\nCutting reference line into 100 m segments...")
     segments = cut_segments(ref_line, length_m=100.0, utm_crs=utm_crs)
     print(f"Created {len(segments)} segments.")
 
-    print("\n[Task 4] Attaching nearest OSM road tags and legal road types...")
+    print("\nAttaching nearest OSM road tags and legal road types...")
     segments = attach_attributes(segments, main_ways)
 
-    print("\n[Task 5] Running quality checks...")
+    print("\nRunning quality checks...")
     checks = run_checks(segments, ref_line, start_point, end_point, gaps=gaps)
     print(f"Quality verdict: {checks['verdict']} (length={checks['total_length_km']} km, ratio={checks['length_ratio']})")
 
-    print("\n[Task 6] Creating interactive Folium check map...")
-    make_check_map(segments, main_ways, start_point, end_point, gaps=gaps)
-
-    print("\n[Task 7] Saving GeoJSON/CSV outputs, report, and 5 km offline sample...")
+    print("\nSaving GeoJSON/CSV outputs, report, and 5 km offline sample...")
     save_outputs_and_sample(segments, main_ways, checks, cfg)
 
-    print("\nStep 2 finished cleanly.")
+    print("\nRoad segment extraction finished.")
     return 0 if checks["verdict"] == "PASS" else 1
 
 

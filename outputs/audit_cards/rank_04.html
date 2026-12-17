@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ForeSight Audit Card — Rank #04</title>
+  <style>
+    @page { size: A4; margin: 11mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: #1a1a1a;
+      margin: 0;
+      padding: 16px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      background: #fff;
+    }
+    .card {
+      max-width: 780px;
+      margin: 0 auto;
+      border: 1.5px solid #222;
+      padding: 14px 18px;
+      page-break-inside: avoid;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #222;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .header h1 { font-size: 17px; margin: 0; }
+    .badge {
+      background: #d7191c;
+      color: #fff;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      margin-bottom: 10px;
+    }
+    .kv b { color: #333; }
+    h2 {
+      font-size: 13px;
+      margin: 10px 0 4px 0;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 8px 0;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 4px 7px;
+      text-align: left;
+    }
+    th { background: #f3f4f6; }
+    ul { margin: 4px 0 6px 18px; padding: 0; }
+    li { margin-bottom: 2px; }
+    .checklist label {
+      display: block;
+      margin-bottom: 3px;
+    }
+    .caveat {
+      background: #fff8e6;
+      border-left: 3px solid #d97706;
+      padding: 6px 9px;
+      margin-top: 8px;
+      font-size: 11.5px;
+    }
+    .disclaimer {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #ccc;
+      font-size: 11px;
+      color: #444;
+    }
+    .nav {
+      max-width: 780px;
+      margin: 0 auto 10px auto;
+      font-size: 12px;
+    }
+    @media print {
+      body { padding: 0; }
+      .nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">&larr; All audit cards</a> |
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="card">
+    <div class="header">
+      <h1>ForeSight Field Audit Card — Rural Rank #4</h1>
+      <span class="badge">Risk Index: 20.98 / 100</span>
+    </div>
+
+    <div class="grid">
+      <div class="kv"><b>Corridor Chainage:</b> km 42.00 – 42.50 (500 m)</div>
+      <div class="kv"><b>Centre (lat, lon):</b> 19.621220, 85.125365</div>
+      <div class="kv"><b>Nearest Place:</b> Kesapur (112 m)</div>
+      <div class="kv"><b>Dominant Conflict Class:</b> pedestrian_conflict</div>
+      <div class="kv"><b>Legal vs Safe System Speed:</b> 100 km/h vs 30 km/h</div>
+      <div class="kv"><b>Mitigation Mapped (OSM):</b> no (none mapped in OSM)</div>
+    </div>
+
+    <h2>Why Flagged (500 m Stretch vs Corridor 500 m Median)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Roadside Feature</th>
+          <th>This 500 m Stretch</th>
+          <th>Corridor 500 m Median</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>Buildings within 30 m</td>
+          <td><b>63</b></td>
+          <td>4.0</td>
+          <td>Roadside activity exposure</td>
+        </tr>
+        
+        <tr>
+          <td>Frontage buildings within 10 m</td>
+          <td><b>0</b></td>
+          <td>0.0</td>
+          <td>Immediate edge encroachment</td>
+        </tr>
+        
+        <tr>
+          <td>Pedestrian POIs within 50 m</td>
+          <td><b>0</b></td>
+          <td>0.0</td>
+          <td>Schools, health, markets, worship, bus</td>
+        </tr>
+        
+        <tr>
+          <td>Junctions within 50 m</td>
+          <td><b>1</b></td>
+          <td>1.0</td>
+          <td>Side-road conflict points</td>
+        </tr>
+        
+        <tr>
+          <td>Truck-stop POIs within 50 m</td>
+          <td><b>0</b></td>
+          <td>0.0</td>
+          <td>Fuel, food, parking proxy</td>
+        </tr>
+        
+      </tbody>
+    </table>
+
+    <h2>Suggested Countermeasures (Indicative — Needs Engineering Review)</h2>
+    <ul>
+      
+      <li>Advance warning signs: village / school / market ahead</li>
+      
+      <li>Transverse bar markings and rumble strips on both approaches</li>
+      
+      <li>Village gateway treatment with a notified reduced speed limit (state to notify under MV Act s.112)</li>
+      
+      <li>Marked crossing with refuge on the median, with street lighting</li>
+      
+      <li>Footpath or service road to separate local and through traffic</li>
+      
+      <li>Check that speed limit signs, delineators and edge markings are present</li>
+      
+    </ul>
+
+    <h2>Field Checklist — Confirm on Site</h2>
+    <div class="checklist">
+      <label><input type="checkbox"> Speed limit signage (presence, visibility, and notified limits)</label>
+      <label><input type="checkbox"> School or market frontage and pedestrian crossing demand</label>
+      <label><input type="checkbox"> Median openings, informal U-turns, and side-road sightlines</label>
+      <label><input type="checkbox"> Street lighting at dusk/night and reflective delineators</label>
+      <label><input type="checkbox"> Parked trucks or roadside encroachments narrowing shoulders</label>
+    </div>
+
+    <div class="caveat">
+      <b>Data Caveats (Data Confidence: low):</b>
+      OpenStreetMap coverage is incomplete (unmapped crossings, lighting, or service roads never increase risk),
+      and this card is not a police crash record. Confirm all conditions on site.
+    </div>
+
+    <div class="disclaimer">
+      <b>Disclaimer:</b> ForeSight Roads. Relative screening index for prioritising field audits. Not a predicted number of deaths.
+    </div>
+  </div>
+</body>
+</html>

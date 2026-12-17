@@ -1,5 +1,5 @@
-ForeSight Roads — Step 3 Roadside Data Report (NH-16 Odisha)
-================================================================
+ForeSight Roads — Roadside Data Report (NH-16 Odisha)
+========================================================
 Overall Verdict: PASS
 
 1. Download Tiles Summary
@@ -17,7 +17,7 @@ Overall Verdict: PASS
 3. Segment Building Exposure (buildings_30m)
   - Segments with >= 1 building within 30 m: 41.97%
   - Distribution (min / median / 90th pct / max): 0 / 0.0 / 3.0 / 21
-  - IMPORTANT NOTE: NH-16 is a divided highway and the Step 2 reference line follows only one carriageway, so buildings on the far side of the highway are 20 to 40 m further away. Step 5 will handle both carriageways properly.
+  - IMPORTANT NOTE: NH-16 is a divided highway and the single reference line follows only one carriageway, so buildings on the far side of the highway are 20 to 40 m further away. Feature scoring uses both carriageways.
 
 4. Points of Interest (POI) Counts by Group (OSM vs Overture)
   POI Group           OSM   Overture    More Data
@@ -79,7 +79,7 @@ Overall Verdict: PASS
   agricultural_service, arcade, atm, b2b_business_management_service, bar, bike_repair_maintenance, building_or_construction_service, credit_union, electrician, financial_service, fish_farm, fitness_trainer, gym, hotel, industrial_equipment_manufacturer, insurance_agency, jail_or_prison, lake, manufacturer, meat_wholesaler, media_restoration_service, monument, motorcycle_dealer, museum, natural_gas_utility_provider, obstetrics_and_gynecology, park, party_and_event_planning, public_fountain, real_estate_service, spa, stadium_arena, stock_and_bond_broker, tire_dealer_and_repair, travel_service, truck_dealer
 
 11. Assumptions Made
-  - All metric distances and buffers were computed in EPSG:32645 (UTM Zone 45N), matching Step 2.
+  - All metric distances and buffers were computed in EPSG:32645 (UTM Zone 45N).
   - Building polygons were represented by their centroids when counting buildings within 30 m / 60 m.
   - Bidirectional OSM graph edges were deduplicated by node-pair before counting footpaths and service roads.
   - Junction nodes within 25 m of each other were merged to combine opposite-carriageway intersections into one junction.

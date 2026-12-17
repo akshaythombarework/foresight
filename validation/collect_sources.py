@@ -1,4 +1,4 @@
-"""Helper functions for saving and validating Step 4 crash and black-spot sources."""
+"""Helper functions for saving and validating crash and black-spot sources."""
 
 from __future__ import annotations
 

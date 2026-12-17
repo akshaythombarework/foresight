@@ -565,7 +565,7 @@ def run_checks(
     end_point: tuple[float, float] | dict[str, float] | Point,
     gaps: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Compute all Step 2 quality checks and return a structured report dictionary."""
+    """Compute road-extraction quality checks and return a structured summary."""
     utm_crs = segments.crs
     start_wgs = _point_from_input(start_point)
     end_wgs = _point_from_input(end_point)
@@ -644,123 +644,6 @@ def run_checks(
     }
 
 
-def make_check_map(
-    segments: gpd.GeoDataFrame,
-    ways_gdf: gpd.GeoDataFrame,
-    start_point: tuple[float, float] | dict[str, float] | Point,
-    end_point: tuple[float, float] | dict[str, float] | Point,
-    gaps: list[dict[str, Any]] | None = None,
-) -> folium.Map:
-    """Create a self-contained Folium map comparing the 100 m segments to raw OSM ways."""
-    segs_wgs = segments.to_crs("EPSG:4326")
-    ways_wgs = ways_gdf.to_crs("EPSG:4326")
-
-    start_wgs = _point_from_input(start_point)
-    end_wgs = _point_from_input(end_point)
-    center_lat = (start_wgs.y + end_wgs.y) / 2.0
-    center_lon = (start_wgs.x + end_wgs.x) / 2.0
-
-    fmap = folium.Map(
-        location=[center_lat, center_lon],
-        zoom_start=10,
-        tiles="OpenStreetMap",
-    )
-
-    # Raw OSM ways underneath in thin grey.
-    raw_layer = folium.FeatureGroup(name="Raw OSM NH-16 ways (grey)")
-    for _, row in ways_wgs.iterrows():
-        geom = row.geometry
-        lines = [geom] if isinstance(geom, LineString) else list(geom.geoms)
-        for ln in lines:
-            coords = [(y, x) for x, y in ln.coords]
-            folium.PolyLine(
-                locations=coords,
-                color="#666666",
-                weight=2,
-                opacity=0.65,
-            ).add_to(raw_layer)
-    raw_layer.add_to(fmap)
-
-    color_map = {
-        "divided": "#1f77b4",
-        "single": "#ff7f0e",
-        "unknown": "#d62728",
-    }
-
-    seg_layer = folium.FeatureGroup(name="ForeSight 100 m reference segments")
-    for _, row in segs_wgs.iterrows():
-        geom = row.geometry
-        coords = [(y, x) for x, y in geom.coords]
-        cw = row["carriageway_type"]
-        color = color_map.get(cw, "#d62728")
-
-        tags_html = "<br>".join(
-            f"<b>{col}:</b> {html.escape(str(row[col])) if pd.notna(row[col]) else '<i>missing</i>'}"
-            for col in SEGMENT_ATTR_COLUMNS
-            if col in row.index
-        )
-        popup_html = (
-            f"<div style='font-family: sans-serif; font-size: 12px;'>"
-            f"<b>Segment:</b> {row['segment_id']}<br>"
-            f"<b>Distance:</b> {row['dist_start_m'] / 1000.0:.2f} – {row['dist_end_m'] / 1000.0:.2f} km "
-            f"({row['length_m']:.1f} m)<br>"
-            f"<b>Carriageway:</b> {cw}<br>"
-            f"<b>Legal type:</b> {row['legal_road_type']} ({row['road_type_confidence']})<br>"
-            f"<hr style='margin: 4px 0;'>{tags_html}</div>"
-        )
-        folium.PolyLine(
-            locations=coords,
-            color=color,
-            weight=5,
-            opacity=0.85,
-            popup=folium.Popup(popup_html, max_width=280),
-        ).add_to(seg_layer)
-    seg_layer.add_to(fmap)
-
-    # Start, end, and gap markers.
-    folium.Marker(
-        location=[start_wgs.y, start_wgs.x],
-        tooltip="Start: Chhatrapur, Odisha",
-        popup="<b>Start:</b> Chhatrapur (km 0.0)",
-        icon=folium.Icon(color="green", icon="play"),
-    ).add_to(fmap)
-    folium.Marker(
-        location=[end_wgs.y, end_wgs.x],
-        tooltip="End: Khordha, Odisha",
-        popup="<b>End:</b> Khordha",
-        icon=folium.Icon(color="purple", icon="flag"),
-    ).add_to(fmap)
-
-    for gap in gaps or []:
-        folium.Marker(
-            location=[gap["mid_lat"], gap["mid_lon"]],
-            tooltip=f"Gap #{gap['gap_index']}: {gap['size_m']} m",
-            popup=f"<b>Gap #{gap['gap_index']}</b><br>Size: {gap['size_m']} m",
-            icon=folium.Icon(color="red", icon="exclamation-sign"),
-        ).add_to(fmap)
-
-    legend_html = """
-    <div style="position: fixed; bottom: 25px; left: 25px; z-index: 9999;
-                background: white; padding: 10px 14px; border: 1px solid #bbb;
-                border-radius: 6px; font-family: sans-serif; font-size: 12px;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.2);">
-      <b>ForeSight NH-16 Reference Line</b><br>
-      <span style="color:#1f77b4;">&#9644;&#9644;</span> Divided carriageway<br>
-      <span style="color:#ff7f0e;">&#9644;&#9644;</span> Single carriageway<br>
-      <span style="color:#d62728;">&#9644;&#9644;</span> Unknown match<br>
-      <span style="color:#666666;">&#9472;&#9472;</span> Raw OSM NH-16 ways
-    </div>
-    """
-    fmap.get_root().html.add_child(folium.Element(legend_html))
-    folium.LayerControl(collapsed=False).add_to(fmap)
-
-    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    map_path = OUTPUTS_DIR / "step2_check_map.html"
-    fmap.save(str(map_path))
-    print(f"Saved interactive check map to {map_path}.")
-    return fmap
-
-
 def save_outputs_and_sample(
     segments: gpd.GeoDataFrame,
     ways_gdf: gpd.GeoDataFrame,
@@ -770,12 +653,14 @@ def save_outputs_and_sample(
     """Write GeoJSON/CSV segments, plain-English report, and a 5 km offline sample."""
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
     SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
+    diag_dir = OUTPUTS_DIR / "diagnostics"
+    diag_dir.mkdir(parents=True, exist_ok=True)
 
     segs_wgs = segments.to_crs("EPSG:4326")
-    geojson_path = OUTPUTS_DIR / "step2_segments.geojson"
+    geojson_path = OUTPUTS_DIR / "road_segments_100m.geojson"
     segs_wgs.to_file(geojson_path, driver="GeoJSON")
 
-    csv_path = OUTPUTS_DIR / "step2_segments.csv"
+    csv_path = OUTPUTS_DIR / "road_segments_100m.csv"
     segs_wgs.drop(columns=["geometry"]).to_csv(csv_path, index=False)
 
     # Save first 5 km (up to 50 segments) plus nearby raw ways for offline tests.
@@ -795,8 +680,8 @@ def save_outputs_and_sample(
 
     # Plain-English report.
     report_lines = [
-        "ForeSight Roads — Step 2 Report (NH-16 Odisha Pilot)",
-        "=" * 58,
+        "ForeSight Roads — Road Extraction Report (NH-16 Odisha Pilot)",
+        "=" * 62,
         f"Overall Verdict: {checks['verdict']}",
     ]
     if checks["fail_reasons"]:
@@ -869,8 +754,8 @@ def save_outputs_and_sample(
         ]
     )
 
-    report_path = OUTPUTS_DIR / "step2_report.txt"
+    report_path = diag_dir / "road_extraction_report.txt"
     report_path.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
     print(f"Saved segments to {geojson_path.name} and {csv_path.name}.")
-    print(f"Saved plain-English report to {report_path.name}.")
+    print(f"Saved plain-English report to {report_path}.")
     print(f"Saved 5 km offline sample ({len(sample_segs)} segments, {len(sample_ways)} ways) to {SAMPLE_DIR}.")

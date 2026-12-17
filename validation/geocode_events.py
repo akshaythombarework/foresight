@@ -1,4 +1,4 @@
-"""Geocode and snap Step 4 crash findings and black-spot names onto NH-16 segments."""
+"""Geocode and snap crash findings and black-spot names onto NH-16 segments."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from shapely.ops import unary_union
 from src.config import CACHE_DIR, OUTPUTS_DIR, PROJECT_ROOT
 
 VALIDATION_DIR = PROJECT_ROOT / "validation"
-GEOCODE_CACHE_PATH = CACHE_DIR / "step4_geocode_cache.json"
+GEOCODE_CACHE_PATH = CACHE_DIR / "geocode_cache.json"
 
 REVIEW_COLUMNS = [
     "event_id",
@@ -94,7 +94,7 @@ SPELLING_ALIASES = {
 
 
 def _load_geocode_cache() -> dict[str, list[float] | None]:
-    """Load cached Nominatim geocodes from data/cache/step4_geocode_cache.json."""
+    """Load cached Nominatim geocodes from data/cache/geocode_cache.json."""
     if GEOCODE_CACHE_PATH.exists():
         try:
             return json.loads(GEOCODE_CACHE_PATH.read_text(encoding="utf-8"))
@@ -363,7 +363,7 @@ def _resolve_one_phrase(
     best_dist_line, best_pt_utm, _ = candidates[0]
     best_wgs = gpd.GeoSeries([best_pt_utm], crs=utm_crs).to_crs("EPSG:4326").iloc[0]
 
-    # Snap to nearest Step 2 100 m segment.
+    # Snap to nearest 100 m segment.
     seg_dists = segments_utm.geometry.distance(best_pt_utm)
     nearest_idx = seg_dists.idxmin()
     seg_row = segments_utm.loc[nearest_idx]
@@ -393,18 +393,18 @@ def _resolve_one_phrase(
 
 
 def build_review_file() -> tuple[Path, dict[str, Any]]:
-    """Geocode raw_findings.csv + blackspot_names.csv and write crash_reference_REVIEW.csv."""
+    """Geocode raw_findings.csv + blackspot_names.csv and write reference_candidates.csv."""
     ref_gdf = gpd.read_file(CACHE_DIR / "nh16_reference_line.geojson")
     if ref_gdf.crs is None:
         ref_gdf = ref_gdf.set_crs("EPSG:4326")
     utm_crs = ref_gdf.estimate_utm_crs()
     ref_line_utm = unary_union(ref_gdf.to_crs(utm_crs).geometry.tolist())
 
-    segments_utm = gpd.read_file(OUTPUTS_DIR / "step2_segments.geojson").to_crs(utm_crs)
-    places_utm = gpd.read_parquet(CACHE_DIR / "step3" / "places.parquet").to_crs(utm_crs)
-    junctions_utm = gpd.read_parquet(CACHE_DIR / "step3" / "junctions.parquet").to_crs(utm_crs)
-    pois_osm = gpd.read_parquet(CACHE_DIR / "step3" / "pois_osm.parquet").to_crs(utm_crs)
-    pois_ovt = gpd.read_parquet(CACHE_DIR / "step3" / "pois_overture.parquet").to_crs(utm_crs)
+    segments_utm = gpd.read_file(OUTPUTS_DIR / "road_segments_100m.geojson").to_crs(utm_crs)
+    places_utm = gpd.read_parquet(CACHE_DIR / "roadside" / "places.parquet").to_crs(utm_crs)
+    junctions_utm = gpd.read_parquet(CACHE_DIR / "roadside" / "junctions.parquet").to_crs(utm_crs)
+    pois_osm = gpd.read_parquet(CACHE_DIR / "roadside" / "pois_osm.parquet").to_crs(utm_crs)
+    pois_ovt = gpd.read_parquet(CACHE_DIR / "roadside" / "pois_overture.parquet").to_crs(utm_crs)
 
     p1 = pois_osm[["name", "geometry"]].rename(columns={"name": "poi_name"})
     p2 = pois_ovt[["primary_name", "geometry"]].rename(columns={"primary_name": "poi_name"})
@@ -499,7 +499,7 @@ def build_review_file() -> tuple[Path, dict[str, Any]]:
     resolved_ab.sort(key=lambda r: float(r["dist_along_route_km"]))
     ordered = resolved_ab + bottom
 
-    review_path = VALIDATION_DIR / "crash_reference_REVIEW.csv"
+    review_path = VALIDATION_DIR / "reference_candidates.csv"
     with review_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=REVIEW_COLUMNS)
         writer.writeheader()

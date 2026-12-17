@@ -1,0 +1,71 @@
+ForeSight Roads — Scoring and Stretch Ranking Report
+================================================
+Row & Score Integrity Verdict: PASS
+  - features rows:       1077 (expected 1,077)
+  - segment_scores rows: 1077 (expected 1,077)
+  - score column nulls:  0 total
+
+1. Missing Values in Raw OSM Columns (left empty, never invented)
+  - lanes             : 1068 / 1077 missing (99.2%)
+  - maxspeed          : 1077 / 1077 missing (100.0%)
+  - surface           : 1077 / 1077 missing (100.0%)
+  - lit               : 1077 / 1077 missing (100.0%)
+  - divider           : 1077 / 1077 missing (100.0%)
+  - bridge            : 1042 / 1077 missing (96.8%)
+  - tunnel            : 1077 / 1077 missing (100.0%)
+  - carriageway_type  :    0 / 1077 missing (0.0%)
+  - legal_road_type   :    0 / 1077 missing (0.0%)
+
+2. Exposure Feature Distributions (100 m segments, both carriageways)
+  Feature             Min   Median   90th Pct      Max
+  ----------------------------------------------------
+  bldg_30m              0      0.0        5.0       21
+  frontage_10m          0      0.0        1.0        8
+  ped_poi_50m           0      0.0        0.0        2
+  junctions_50m         0      0.0        1.0       11
+  truck_poi_50m         0      0.0        0.0        2
+
+3. Segment Counts by Safe System Conflict Class
+  - pedestrian_conflict   :  141 segments (13.1%)
+  - junction_side_impact  :  125 segments (11.6%)
+  - undivided_head_on     :    0 segments (0.0%)
+  - separated             :  811 segments (75.3%)
+
+4. Top 10 Ranked 500 m Stretches (All-Segments Ranking)
+  Rank Km Range       Nearest Place (dist)         Conflict Class          Risk  Top Contributors
+  ---------------------------------------------------------------------------------------------------------
+  1    18.8-19.3      Humma (111m)                 pedestrian_conflict    34.01  bldg_30m (1.24), junctions_50m (0.61), frontage_10m (0.12)
+  2    3.5-4.0        Chhatrapur (705m)            pedestrian_conflict    23.34  bldg_30m (1.09), junctions_50m (0.24), ped_poi_50m (0.16)
+  3    3.0-3.5        Chhatrapur (932m)            pedestrian_conflict    21.81  bldg_30m (0.64), junctions_50m (0.43), ped_poi_50m (0.20)
+  4    48.1-48.6      Langaleswar (120m)           pedestrian_conflict    21.27  bldg_30m (1.11), junctions_50m (0.18), frontage_10m (0.00)
+  5    42.0-42.5      Kesapur (112m)               pedestrian_conflict    20.98  bldg_30m (1.15), junctions_50m (0.12), frontage_10m (0.00)
+  6    41.3-41.8      Kesapur (180m)               pedestrian_conflict    20.70  bldg_30m (1.11), junctions_50m (0.12), frontage_10m (0.03)
+  7    0.0-0.5        Kalia Bali (133m)            pedestrian_conflict    17.77  bldg_30m (0.62), junctions_50m (0.56), ped_poi_50m (0.10)
+  8    45.2-45.7      Bhejiput (375m)              pedestrian_conflict    17.15  bldg_30m (0.77), junctions_50m (0.24), frontage_10m (0.03)
+  9    84.2-84.7      Chandeswar (594m)            pedestrian_conflict    16.80  bldg_30m (1.02), junctions_50m (0.12), frontage_10m (0.00)
+  10   14.5-15.0      Puintola (116m)              pedestrian_conflict    16.44  bldg_30m (0.81), frontage_10m (0.16), junctions_50m (0.12)
+
+5. Rank Robustness (Sensitivity Analysis)
+  - Draws: 300 random perturbations (+-20% weights renormalized, +-20% safe speeds)
+  - Top-20 overlap median:          100.0%
+  - Top-20 overlap 10th percentile: 95.0%
+  - Top-20 overlap minimum:         90.0%
+
+6. Modelled Speed-Reduction Impact Scenarios (Relative, Modelled, Not Measured)
+  - Using WHO power exponent 4 (1 - (1 - r)^4):
+    * 10% mean speed reduction -> 34.39% modelled fatal crash risk reduction
+    * 15% mean speed reduction -> 47.80% modelled fatal crash risk reduction
+
+7. Plain-Language Interpretation & Safeguards
+  - Town/city proximity: 5 of the top 30 stretches intersect a 1 km town/city buffer (4 of 30 have >50% of their segments within 1 km of a town/city). See foresight_stretches_rural.csv for purely rural stretches.
+  - Mitigation coverage: only 2.41% of segments have any mapped mitigation feature in OpenStreetMap (0 crossings, 1 calming node). This low figure reflects incomplete OSM mapping rather than guaranteed absence on the ground; therefore data_confidence = 'low' and unmapped features never increase any segment's risk score.
+  - Important disclaimer: risk_index (0–100) is a relative screening index for prioritizing field engineering inspections, NOT a predicted number of deaths or crashes.
+  - Risk profile chart saved to: C:\Users\aksha\Desktop\foresight\outputs\risk_profile.png
+
+8. Assumptions Made
+  - Distances to buildings, POIs, junctions, and mitigations were measured to the nearest NH-16 carriageway (union of both carriageways in nh16_raw_ways.geojson) and binned to 100 m segments by projecting onto the corridor reference line.
+  - POIs from OSM and Overture Maps within 40 m of each other in the same poi_group were merged as one.
+  - Grade-separated footpaths (bridge, tunnel, or non-zero layer) were excluded from footpath credits.
+  - M1_cars legal ceiling speed (100 km/h for four-lane divided, 70 km/h for other) was used as the striking-vehicle speed from config/speed_limits.yaml; 99.2% of segments assumed four_lane_divided from OSM road tags.
+  - Exposure weights, saturation constants, and Safe System speeds are fixed a priori from config/scoring.yaml and were NOT tuned on crash data.
+  - Rolling 5-segment (500 m) windows were selected greedily without overlap; rural ranking excludes windows where more than half of segments lie within 1 km of a town or city.

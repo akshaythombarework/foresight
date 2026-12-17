@@ -1,0 +1,20 @@
+snapped_segment_id,events,phrase,km,foresight_pct,building_pct,junction_pct,bldg_30m,junctions_50m,doubtful_pin
+360,2,"Haridamula, Khallikote, NH-16",35.9,0.03,0.07,0.24,0,0,False
+1014,2,"near Badapokharia Chhak, NH-16, Khordha",101.3,0.11,0.25,0.24,0,0,False
+548,1,"near Barkul, Balugaon, NH-16",54.7,0.24,0.55,0.24,3,0,False
+411,1,"near Gudiadhipa, close to Chandi Dhaba, Khallikote, NH-16",41.0,0.29,0.66,0.24,1,0,False
+182,1,"near Jali Sankha, Ganjam-Khordha border, NH-16",18.1,0.32,0.55,0.24,0,0,True
+962,1,"near Pathanbandh, Tangi, NH-16, Khordha",96.1,0.42,0.43,0.69,0,1,True
+596,1,"near Banpur overbridge, NH-16, Khordha",59.5,0.56,0.66,0.95,1,0,False
+787,1,"Khalikote Ghat, NH-16",78.6,0.58,0.25,0.69,0,0,True
+503,2,"near Narayani Chhak, Khallikote, NH-16",50.2,0.68,0.66,0.69,4,1,False
+532,1,"overbridge at Nuagada, Balugaon, NH-16",53.1,0.69,0.25,0.69,1,0,False
+208,1,"near Humma Haat, Rambha, NH-16",20.7,0.72,0.75,0.69,1,1,False
+355,1,"near Dimiria Chhak, Khallikote, NH-16",35.4,0.77,0.85,0.24,3,0,False
+5,1,"near Mayapatna Square, Chamakhandi, NH-16",0.4,0.8,0.9,0.69,2,1,False
+810,1,"near Sana Ghat, Khallikote, NH-16",80.9,0.8,0.9,0.24,3,0,True
+481,1,"near Langaleswar, Khallikote, NH-16",48.0,0.85,0.97,0.24,10,0,False
+845,1,"near Chandeshwar, Tangi, NH-16, Khordha",84.4,0.95,0.97,0.69,8,0,False
+443,1,"near Gurapalli Chhak, NH-16, Ganjam",44.2,0.96,0.97,0.69,7,0,False
+1,1,"near Chamakhandi junction, NH-16",0.0,0.98,0.97,1.0,2,11,False
+40,1,"DRDA Square, Chhatrapur, NH-16",3.9,0.98,0.94,0.69,6,1,False

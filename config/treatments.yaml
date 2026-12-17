@@ -1,0 +1,17 @@
+note: "Indicative low-cost menu. A road safety engineer must confirm. Speed humps are not permitted on National Highways (MoRTH norms), so none are listed."
+by_conflict:
+  pedestrian_conflict:
+    - "Advance warning signs: village / school / market ahead"
+    - "Transverse bar markings and rumble strips on both approaches"
+    - "Village gateway treatment with a notified reduced speed limit (state to notify under MV Act s.112)"
+    - "Marked crossing with refuge on the median, with street lighting"
+    - "Footpath or service road to separate local and through traffic"
+  junction_side_impact:
+    - "Advance junction warning signs and delineators"
+    - "Rumble strips and reduced notified speed on the approaches"
+    - "Review median openings and U-turn points (close, consolidate or control)"
+    - "Engineering review for acceleration and deceleration lanes (not low cost)"
+  truck_stop:
+    - "Designated truck bay and no-parking enforcement, with reflective signage"
+  general:
+    - "Check that speed limit signs, delineators and edge markings are present"

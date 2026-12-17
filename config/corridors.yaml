@@ -11,7 +11,3 @@ corridors:
       name: "Khordha, Odisha, India"
       lat: 20.0538149
       lon: 85.5023308
-  sh_pilot:
-    description: "One state highway, to show the tool works beyond NHs"
-    osm_ref: null     # TODO Step 2
-    bbox: null
