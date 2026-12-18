@@ -205,7 +205,7 @@ python tests/test_smoke.py
 
 Open `outputs_demo/map.html` to see the result.
 
-**C. Full rebuild (slow, needs internet).** Downloads roads, buildings and places for the 107.7 km corridor, then runs the pipeline. It can take 20 to 40 minutes or more, depending on the load on the free Overpass servers. Downloads are cached, so a re-run resumes where it stopped:
+**C. Full rebuild (slow, needs internet).** Downloads roads, buildings and places for the 107.7 km corridor, then runs the pipeline. It can take 4 to 6 minutes or more, depending on the load on the free Overpass servers. Downloads are cached, so a re-run resumes where it stopped:
 
 ```bash
 python run_foresight.py --fetch
@@ -339,12 +339,11 @@ Everything shown in the demo video runs from this repository.
 
 **Team TrioDotCom**
 
-| Member | Contribution |
-|---|---|
-| Akshay Thombare | *add what this member built* |
-| Samruddhi Waykar | *add what this member built* |
-| Bhakti Surnar | *add what this member built* |
-
+| Member |
+|---|
+| Akshay Thombare |
+| Samruddhi Waykar |
+| Bhakti Surnar |
 ---
 
 ## Repository layout
