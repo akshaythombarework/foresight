@@ -326,9 +326,9 @@ Full tables: [`validation/validation_results.md`](validation/validation_results.
 
 | Item | Link |
 |---|---|
-| Demo video (2 minutes) | *add Google Drive link* |
-| Pitch deck | *add Google Drive link* |
-| Idea submission | *add Google Drive link* |
+| Demo video (2 minutes) | [Watch on Google Drive](https://drive.google.com/file/d/18kZcNRM3yS1utuj0cQXdcns-k8UltJO6/view?usp=drive_link) |
+| Pitch deck | [Open the deck](https://docs.google.com/presentation/d/1bxRAmpsMg654DHTpxYyThvwLgFScfk_H/edit?usp=drive_link) |
+| Idea submission | [Read on Google Drive](https://drive.google.com/file/d/1PZ9NPx6Pmmk4hNvxggvRMGtgtM-wJqZI/view?usp=drive_link) |
 | Code repository | https://github.com/akshaythombarework/foresight |
 
 Everything shown in the demo video runs from this repository.
@@ -339,11 +339,18 @@ Everything shown in the demo video runs from this repository.
 
 **Team TrioDotCom**
 
-| Member |
-|---|
-| Akshay Thombare |
-| Samruddhi Waykar |
-| Bhakti Surnar |
+| Member | Role | About |
+|---|---|---|
+| **Akshay Thombare** | Team Leader | A motivated and enthusiastic student with an interest in leadership, innovation and problem-solving. Skilled in team coordination, communication, project planning and decision-making. |
+| **Samruddhi Waykar** | Research & Data Analysis | An enthusiastic learner interested in research, data collection and analytical thinking. Skilled in information gathering, data organisation, documentation and teamwork. |
+| **Bhakti Surnar** | Project Coordination & Presentation | A creative and enthusiastic student interested in research, innovation and problem-solving. Skilled in communication, documentation, presentation and idea development. |
+
+<div align="center">
+
+*Three Minds. One Vision. Safer Roads.*
+
+</div>
+
 ---
 
 ## Repository layout
